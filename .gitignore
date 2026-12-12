@@ -136,3 +136,7 @@ data/*.sqlite3
 #AI Stuff
 .continue/*
 Architecture.md
+
+#Misc
+client/package-lock.json
+client/package.json

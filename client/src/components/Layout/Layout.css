@@ -1,0 +1,35 @@
+.layout {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.layout-main {
+  flex: 1;
+  padding: 1rem;
+  margin-top: var(--header-height);
+  transition: margin-left 0.3s ease;
+}
+
+/* Mobile styles */
+@media (max-width: 767px) {
+  .layout-main {
+    margin-top: var(--header-height);
+    margin-left: 0;
+    padding: 0.5rem;
+  }
+}
+
+/* Tablet styles */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .layout-main {
+    margin-left: 0;
+  }
+}
+
+/* Desktop styles */
+@media (min-width: 1024px) {
+  .layout-main {
+    margin-left: 0;
+  }
+}
