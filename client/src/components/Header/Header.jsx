@@ -1,4 +1,5 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import './Header.css';
 
 const Header = ({ isMobile, onMenuToggle, isSidebarOpen }) => {
@@ -26,11 +27,11 @@ const Header = ({ isMobile, onMenuToggle, isSidebarOpen }) => {
           
             <nav className="header-nav" role="navigation">
               <ul className="nav-list">
-                <li className="nav-item"><a href="/" className="nav-link">Home</a></li>
-                <li className="nav-item"><a href="/leagues" className="nav-link">Leagues</a></li>
-                <li className="nav-item"><a href="/players" className="nav-link">Players</a></li>
-                <li className="nav-item"><a href="/matches" className="nav-link">Matches</a></li>
-                <li className="nav-item"><a href="/settings" className="nav-link">Settings</a></li>
+                <li className="nav-item"><Link to="/" className="nav-link">Home</Link></li>
+                <li className="nav-item"><Link to="/leagues" className="nav-link">Leagues</Link></li>
+                <li className="nav-item"><Link to="/players" className="nav-link">Players</Link></li>
+                <li className="nav-item"><Link to="/matches" className="nav-link">Matches</Link></li>
+                <li className="nav-item"><Link to="/settings" className="nav-link">Settings</Link></li>
               </ul>
             </nav>
           </>

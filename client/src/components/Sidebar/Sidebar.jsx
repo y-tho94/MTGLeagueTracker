@@ -1,4 +1,5 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import './Sidebar.css';
 
 const Sidebar = ({ isOpen, onClose }) => {
@@ -21,29 +22,29 @@ const Sidebar = ({ isOpen, onClose }) => {
         <nav className="sidebar-nav" role="navigation">
           <ul className="sidebar-nav-list">
             <li className="sidebar-nav-item">
-              <a href="/" className="sidebar-nav-link" onClick={onClose}>
+              <Link to="/" className="sidebar-nav-link" onClick={onClose}>
                 Home
-              </a>
+              </Link>
             </li>
             <li className="sidebar-nav-item">
-              <a href="/leagues" className="sidebar-nav-link" onClick={onClose}>
+              <Link to="/leagues" className="sidebar-nav-link" onClick={onClose}>
                 Leagues
-              </a>
+              </Link>
             </li>
             <li className="sidebar-nav-item">
-              <a href="/players" className="sidebar-nav-link" onClick={onClose}>
+              <Link to="/players" className="sidebar-nav-link" onClick={onClose}>
                 Players
-              </a>
+              </Link>
             </li>
             <li className="sidebar-nav-item">
-              <a href="/matches" className="sidebar-nav-link" onClick={onClose}>
+              <Link to="/matches" className="sidebar-nav-link" onClick={onClose}>
                 Matches
-              </a>
+              </Link>
             </li>
             <li className="sidebar-nav-item">
-              <a href="/settings" className="sidebar-nav-link" onClick={onClose}>
+              <Link to="/settings" className="sidebar-nav-link" onClick={onClose}>
                 Settings
-              </a>
+              </Link>
             </li>
           </ul>
         </nav>
