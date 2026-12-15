@@ -1,21 +1,71 @@
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import Layout from './components/Layout/Layout';
+import Login from './components/Login/Login';
 import './App.css';
+
+// Simple authentication check
+const isAuthenticated = () => {
+  return localStorage.getItem('userToken') !== null;
+};
+
+// Protected route component
+const ProtectedRoute = ({ children }) => {
+  return isAuthenticated() ? children : <Navigate to="/login" />;
+};
 
 function App() {
   return (
     <Router>
-      <Layout>
-        <div className="app-content">
-          <Routes>
-            <Route path="/" element={<h1>Welcome to League Tracker</h1>} />
-            <Route path="/leagues" element={<h1>Leagues Page</h1>} />
-            <Route path="/players" element={<h1>Players Page</h1>} />
-            <Route path="/matches" element={<h1>Matches Page</h1>} />
-            <Route path="/settings" element={<h1>Settings Page</h1>} />
-          </Routes>
-        </div>
-      </Layout>
+      <div className="app-container">
+        <Routes>
+          <Route path="/login" element={<Login />} />
+          <Route path="/" element={
+            <ProtectedRoute>
+              <Layout>
+                <div className="app-content">
+                  <h1>Welcome to League Tracker</h1>
+                </div>
+              </Layout>
+            </ProtectedRoute>
+          } />
+          <Route path="/leagues" element={
+            <ProtectedRoute>
+              <Layout>
+                <div className="app-content">
+                  <h1>Leagues Page</h1>
+                </div>
+              </Layout>
+            </ProtectedRoute>
+          } />
+          <Route path="/players" element={
+            <ProtectedRoute>
+              <Layout>
+                <div className="app-content">
+                  <h1>Players Page</h1>
+                </div>
+              </Layout>
+            </ProtectedRoute>
+          } />
+          <Route path="/matches" element={
+            <ProtectedRoute>
+              <Layout>
+                <div className="app-content">
+                  <h1>Matches Page</h1>
+                </div>
+              </Layout>
+            </ProtectedRoute>
+          } />
+          <Route path="/settings" element={
+            <ProtectedRoute>
+              <Layout>
+                <div className="app-content">
+                  <h1>Settings Page</h1>
+                </div>
+              </Layout>
+            </ProtectedRoute>
+          } />
+        </Routes>
+      </div>
     </Router>
   );
 }
