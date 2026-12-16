@@ -138,5 +138,7 @@ data/*.sqlite3
 Architecture.md
 
 #Misc
+swagger.yml
+static/swagger.json
 client/package-lock.json
 client/package.json
