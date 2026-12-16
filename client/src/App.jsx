@@ -3,42 +3,8 @@ import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-d
 import Layout from './components/Layout/Layout';
 import Home from './pages/Home';
 import './App.css';
+import { isAuthenticated } from './services/authService';
 
-// Simple authentication check
-const getToken = async () => {
-  // Check local storage for token and expiry
-  const cached = localStorage.getItem('userToken');
-  if (cached) {
-    try {
-      const parsed = JSON.parse(cached);
-      const now = Date.now();
-      if (parsed.expiry && now < parsed.expiry) {
-        return parsed.token;
-      }
-    } catch (e) {
-      console.error('Error parsing cached token:', e);
-    }
-  }
-  // Token missing or expired – fetch new one
-  try {
-    const response = await fetch(`http://localhost:5000/api/auth/discord/token`, { credentials: 'include' });
-    if (!response.ok) return null;
-    const data = await response.json();
-    // Assume API returns token and expires_in seconds
-    const expiry = Date.now() + (data.expires_in * 1000);
-    localStorage.setItem('userToken', JSON.stringify({token: data.token, expiry}));
-    localStorage.setItem('refreshToken', JSON.stringify({refresh_token: data.refresh_token}));
-    return data.token;
-  } catch (e) {
-    console.error('Token fetch failed:', e);
-    return null;
-  }
-};
-
-const isAuthenticated = async () => {
-  const token = await getToken();
-  return !!token;
-};
 
 // Protected route component
 const ProtectedRoute = ({ children }) => {
