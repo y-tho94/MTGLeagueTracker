@@ -1,16 +1,30 @@
+import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import Layout from './components/Layout/Layout';
-import Login from './components/Login/Login';
+import Home from './pages/Home';
 import './App.css';
 
 // Simple authentication check
-const isAuthenticated = () => {
-  return localStorage.getItem('userToken') !== null;
+const isAuthenticated = async () => {
+  try {
+    const response = await fetch('/api/auth/token', { credentials: 'include' });
+    if (!response.ok) return false;
+    const data = await response.json();
+    return !!data.token;
+  } catch (e) {
+    console.error('Auth check failed:', e);
+    return false;
+  }
 };
 
 // Protected route component
 const ProtectedRoute = ({ children }) => {
-  return isAuthenticated() ? children : <Navigate to="/login" />;
+  const [auth, setAuth] = React.useState(null);
+  React.useEffect(() => {
+    isAuthenticated().then(setAuth);
+  }, []);
+  if (auth === null) return null; // loading
+  return auth ? children : <Navigate to="/login" />;
 };
 
 function App() {
@@ -18,7 +32,7 @@ function App() {
     <Router>
       <div className="app-container">
         <Routes>
-          <Route path="/login" element={<Login />} />
+          <Route path="/login" element={<Home />} />
           <Route path="/" element={
             <ProtectedRoute>
               <Layout>
@@ -70,4 +84,5 @@ function App() {
   );
 }
 
-export default App
+export default App;
+
