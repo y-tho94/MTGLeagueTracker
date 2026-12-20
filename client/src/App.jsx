@@ -1,7 +1,9 @@
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import Layout from './components/Layout/Layout';
-import Home from './pages/Home';
+import Home from './pages/Home.jsx';
+import { useUser } from './hooks/useUser';
+import Login from './pages/Login';
 import './App.css';
 import { isAuthenticated } from './services/authService';
 
@@ -10,7 +12,7 @@ import { isAuthenticated } from './services/authService';
 const ProtectedRoute = ({ children }) => {
   const [auth, setAuth] = React.useState(null);
   React.useEffect(() => {
-    isAuthenticated().then(setAuth);
+    isAuthenticated().then((x) => setAuth(x));
   }, []);
   if (auth === null) return null; // loading
   return auth ? children : <Navigate to="/login" />;
@@ -21,13 +23,11 @@ function App() {
     <Router>
       <div className="app-container">
         <Routes>
-          <Route path="/login" element={<Home />} />
+          <Route path="/login" element={<Login />} />
           <Route path="/" element={
             <ProtectedRoute>
               <Layout>
-                <div className="app-content">
-                  <h1>Welcome to League Tracker</h1>
-                </div>
+                <Home />
               </Layout>
             </ProtectedRoute>
           } />

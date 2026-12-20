@@ -1,24 +1,68 @@
-from flask import Flask
+from quart import Quart, request, jsonify, g
+import jwt
+import datetime
+from functools import wraps
+from quart_cors import cors
 import os
-import yaml
-import json
+import asyncio
+from data.datacontext import Context
 from dotenv import load_dotenv
-from flask_cors import CORS
+from controllers.discord_auth_controller import DiscordAuthController
+from controllers.jwt_auth_controller import JWTAuthController
+from services.discord_service import DiscordService
+
 # Load environment variables
-load_dotenv()
-if os.getenv("FLASK_DEBUG") == "1":
+isDebug = os.getenv("QUART_ENV") == "development"
+if isDebug:
     load_dotenv("development.env")
+    print("loaded dev settings")
 else:
     load_dotenv("prod.env")
-app = Flask(__name__)
+    print("loaded prod settings")
+
+app = Quart(__name__)
+app.secret_key = os.getenv('SECRET_KEY', 'dev-secret')
+# Apply CORS to all routes, including auth
+app = cors(
+    app,
+    allow_origin="http://localhost:5173",
+    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_headers=["Authorization", "Content-Type", "Accept", "Origin"],
+    allow_credentials=True
+)
+@app.after_request
+async def add_cors_header(response):
+    response.headers.setdefault("Access-Control-Allow-Origin", "http://localhost:5173")
+    response.headers.setdefault("Access-Control-Allow-Credentials", "true")
+    return response
 # Set secret key for session handling
 app.secret_key = os.getenv('SECRET_KEY', 'dev-secret-key')
-CORS(app, resources={r"/api/*": {"origins": "http://localhost:5173"}}, supports_credentials=True)
-from services.discord_service import get_discord_oauth_url, exchange_code_for_token
-from controllers.discord_auth_controller import bp as discord_bp
-app.register_blueprint(discord_bp)
+
+# Dependency Injection
+ctx = Context()
+discord_service = DiscordService(ctx)
+
+# Start up and shut down behavior
+@app.before_serving
+async def startup():
+    ctx.set_engine()
+    #create tables on app load
+    await ctx.create_tables()
+
+@app.after_serving
+async def shutdown():
+    await ctx.engine.dispose()
+
+# Register controller blueprints here
+_ = DiscordAuthController(app, discord_service)
+_ = JWTAuthController(app)
+
+#Health check route
 @app.route("/", methods=["GET"])
-def home():
+async def home():
     return "I'm alive", 200
-if __name__ == "__main__":
-    app.run(debug=os.getenv("FLASK_DEBUG") == "1")
+
+
+
+#Serve the app
+app.run(debug=isDebug)

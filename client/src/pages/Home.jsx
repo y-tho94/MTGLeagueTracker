@@ -1,19 +1,14 @@
-import axios from 'axios';
+import React from 'react';
+import { useUser } from '../hooks/useUser';
 
-export default function Home() {
+const Home = () => {
+  const {user, loading} = useUser();
 
-    // Start OAuth by navigating directly
-    const handleLogin = () => {
-      window.location.href = 'http://localhost:5000/api/auth/discord/login';
-    };
+  return (
+    <div className="p-4">
+      {loading ? <p>Loading…</p> : <h1 className="text-2xl font-bold">Welcome, {user?.display_name || 'User'}!</h1>}
+    </div>
+  );
+};
 
-    return (
-        <div style={{ textAlign: 'center', marginTop: '4rem' }}>
-            <h1>MTG League Tracker</h1>
-            <p>Welcome! Use the button below to log in with Discord.</p>
-            <button onClick={() => handleLogin()} style={{ padding: '1rem 2rem', fontSize: '1.2rem', cursor: 'pointer' }}>
-                Log in with Discord
-            </button>
-        </div>
-    );
-}
+export default Home;
