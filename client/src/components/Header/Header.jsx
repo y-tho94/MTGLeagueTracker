@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import './Header.css';
+import LogoutButton from '../LogoutButton';
 
 const Header = ({ isMobile, onMenuToggle, isSidebarOpen }) => {
   
@@ -33,7 +34,9 @@ const Header = ({ isMobile, onMenuToggle, isSidebarOpen }) => {
                 <li className="nav-item"><Link to="/players" className="nav-link">Players</Link></li>
                 <li className="nav-item"><Link to="/matches" className="nav-link">Matches</Link></li>
                 <li className="nav-item"><Link to="/settings" className="nav-link">Settings</Link></li>
-                
+                <li className="nav-item">
+                  <LogoutButton/>
+                </li>
               </ul>
             </nav>
           </>

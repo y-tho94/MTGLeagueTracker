@@ -11,8 +11,7 @@ import { useAuth } from './hooks/useAuth.js';
 // Protected route component
 const ProtectedRoute = ({ children }) => {
   let auth = useAuth();
-  if (auth === null) return null; // loading
-  return auth ? children : <Navigate to="/login" />;
+  return auth !== null ? children : <Navigate to="/login" />;
 };
 
 function App() {
