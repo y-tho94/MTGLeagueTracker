@@ -34,5 +34,5 @@ class JWTAuthController:
                 'iat': datetime.utcnow(),
                 'exp': datetime.utcnow() + datetime.timedelta(minutes=15)
             }
-            token = jwt.encode(payload, app.secret_key, algorithm='HS256')
+            token = jwt.encode(payload, self.app.secret_key, algorithm='HS256')
             return jsonify({'access_token': token})

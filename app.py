@@ -10,6 +10,7 @@ from dotenv import load_dotenv
 from controllers.discord_auth_controller import DiscordAuthController
 from controllers.jwt_auth_controller import JWTAuthController
 from services.discord_service import DiscordService
+from controllers.auth_controller import auth_bp
 
 # Load environment variables
 isDebug = os.getenv("QUART_ENV") == "development"
@@ -53,7 +54,7 @@ async def startup():
 async def shutdown():
     await ctx.engine.dispose()
 
-# Register controller blueprints here
+# Register controller blueprints
 _ = DiscordAuthController(app, discord_service)
 _ = JWTAuthController(app)
 
