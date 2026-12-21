@@ -1,7 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import './Sidebar.css';
-import { logout } from '../../services/discordAuthService';
 
 const Sidebar = ({ isOpen, onClose }) => {
   return (
@@ -46,11 +45,6 @@ const Sidebar = ({ isOpen, onClose }) => {
               <Link to="/settings" className="sidebar-nav-link" onClick={onClose}>
                 Settings
               </Link>
-            </li>
-            <li className="sidebar-nav-item">
-              <button className="logout-btn" onClick={logout}>
-                Logout
-              </button>
             </li>
           </ul>
         </nav>

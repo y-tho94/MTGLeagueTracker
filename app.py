@@ -7,8 +7,6 @@ import os
 import asyncio
 from data.datacontext import Context
 from dotenv import load_dotenv
-from controllers.discord_auth_controller import DiscordAuthController
-from controllers.jwt_auth_controller import JWTAuthController
 from services.discord_service import DiscordService
 from controllers.auth_controller import AuthController
 
@@ -56,9 +54,9 @@ async def shutdown():
     await ctx.engine.dispose()
 
 # Register controller blueprints
-_ = DiscordAuthController(app, discord_service)
-_ = JWTAuthController(app)
-_ = AuthController(app)
+# _ = DiscordAuthController(app, discord_service) # removed redundant controller
+# _ = JWTAuthController(app) # removed redundant controller
+_ = AuthController(app, discord_service)
 
 #Health check route
 @app.route("/", methods=["GET"])

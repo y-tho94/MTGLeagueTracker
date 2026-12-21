@@ -1,29 +1,45 @@
 # controllers/auth_controller.py
-from quart import Blueprint, jsonify, request, abort
-import jwt
+from quart import Blueprint, jsonify, request, redirect, session, abort
+import jwt as pyjwt
+from datetime import datetime, timedelta
+import os
 
 class AuthController:
-    def __init__(self, app):
+    def __init__(self, app, discord_service):
         self.app = app
-        self.bp = Blueprint(name="auth", import_name='auth', url_prefix='/api/jwt')
+        self.discord = discord_service
+        self.bp = Blueprint(name="auth", import_name='auth', url_prefix='/api/auth')
         self.register_routes()
-        # Register blueprint
         self.app.register_blueprint(self.bp)
 
     def register_routes(self):
-        @self.bp.route('/token', methods=['POST'])
-        async def token():
-            data = await request.json or {}
-            username = data.get('username')
-            if not username:
-                return jsonify({'error': 'Missing username'}), 400
+        @self.bp.route('/login')
+        async def login():
+            oauth_url = self.discord.get_discord_oauth_url()
+            resp = redirect(oauth_url)
+            return resp
+
+        @self.bp.route('/callback')
+        async def callback():
+            code = request.args.get('code')
+            if not code:
+                return jsonify({'error': 'Missing code'}), 400
+            token_resp = await self.discord.exchange_code_for_token(code)
+            access_token = token_resp.get('access_token')
+            if not access_token:
+                return jsonify({'error': 'Failed to obtain access token'}), 400
+            user = await self.discord.create_or_update_user(access_token)
+            session['user_id'] = str(user.id)
+            session['discord_token'] = access_token
+            # Generate intra‑site JWT
             payload = {
-                'sub': username,
+                'sub': str(user.id),
                 'iat': datetime.utcnow(),
-                'exp': datetime.utcnow() + datetime.timedelta(minutes=15)
+                'exp': datetime.utcnow() + timedelta(minutes=15)
             }
-            token = jwt.encode(payload, self.app.secret_key, algorithm='HS256')
-            return jsonify({'access_token': token})
+            token = pyjwt.encode(payload, self.app.secret_key, algorithm='HS256')
+            redirect_url = f"{os.getenv('REACT_APP_BASE_URL')}/callback?token={token}"
+            return redirect(redirect_url)
 
         @self.bp.route('/verify', methods=['POST'])
         async def verify():
@@ -32,7 +48,7 @@ class AuthController:
             if not token:
                 return jsonify({'error': 'Missing token'}), 400
             try:
-                payload = jwt.decode(token, self.app.secret_key, algorithms=['HS256'])
+                payload = pyjwt.decode(token, self.app.secret_key, algorithms=['HS256'])
                 return jsonify({'payload': payload})
             except Exception as e:
                 return jsonify({'error': str(e)}), 401

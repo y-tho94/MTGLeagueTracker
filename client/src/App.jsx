@@ -1,19 +1,16 @@
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import Layout from './components/Layout/Layout';
+import Callback from './pages/Callback.jsx';
 import Home from './pages/Home.jsx';
-import { useUser } from './hooks/useUser';
 import Login from './pages/Login';
 import './App.css';
-import { isAuthenticated } from './services/discordAuthService.js';
+import { useAuth } from './hooks/useAuth.js';
 
 
 // Protected route component
-const DiscordProtectedRoute = ({ children }) => {
-  const [auth, setAuth] = React.useState(null);
-  React.useEffect(() => {
-    isAuthenticated().then((x) => setAuth(x));
-  }, []);
+const ProtectedRoute = ({ children }) => {
+  let auth = useAuth();
   if (auth === null) return null; // loading
   return auth ? children : <Navigate to="/login" />;
 };
@@ -24,11 +21,7 @@ function App() {
       <div className="app-container">
         <Routes>
           <Route path="/login" element={<Login />} />
-          <Route path="/callback" element={
-            <DiscordProtectedRoute>
-              <Callback/>
-            </DiscordProtectedRoute>
-          }/>
+          <Route path="/callback" element={<Callback/>}/>
           <Route path="/" element={
             <ProtectedRoute>
               <Layout>
