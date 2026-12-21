@@ -1,11 +1,11 @@
 import axios from 'axios';
 
-const API_BASE = 'http://localhost:5000/api';
+const API_BASE = `${import.meta.env.VITE_API_URL}/auth`;
 
 // Server token endpoint – returns token stored in the session
 export const getServerToken = async () => {
   try {
-    const res = await fetch(`${API_BASE}/auth/token`, { credentials: 'include' });
+    const res = await fetch(`${API_BASE}/token`, { credentials: 'include' });
     if (!res.ok) return null;
     const data = await res.json();
     return data.token || null;
@@ -24,7 +24,7 @@ export const isAuthenticated = async () => {
 // Logout – clear session on the backend and redirect to home
 export const logout = async () => {
   try {
-    const res = await axios.post(`${API_BASE}/auth/logout`, {}, { withCredentials: true });
+    const res = await axios.post(`${API_BASE}/logout`, {}, { withCredentials: true });
     if (res.status >= 400) throw new Error(res.data?.message || 'Logout failed');
     window.location.href = '/';
   } catch (e) {

@@ -1,5 +1,7 @@
 // Service to fetch current user data from backend
-import { getAuthToken } from './authService';
+import { getAuthToken } from './discordAuthService';
+
+const API_BASE = import.meta.env.VITE_API_URL;
 
 export const fetchCurrentUser = async () => {
   const token = await getAuthToken(); // retrieves stored token (cookie/localStorage)

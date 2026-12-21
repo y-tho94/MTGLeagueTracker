@@ -10,7 +10,7 @@ from dotenv import load_dotenv
 from controllers.discord_auth_controller import DiscordAuthController
 from controllers.jwt_auth_controller import JWTAuthController
 from services.discord_service import DiscordService
-from controllers.auth_controller import auth_bp
+from controllers.auth_controller import AuthController
 
 # Load environment variables
 isDebug = os.getenv("QUART_ENV") == "development"
@@ -23,17 +23,18 @@ else:
 
 app = Quart(__name__)
 app.secret_key = os.getenv('SECRET_KEY', 'dev-secret')
+reactUrl = os.getenv("REACT_APP_BASE_URL")
 # Apply CORS to all routes, including auth
 app = cors(
     app,
-    allow_origin="http://localhost:5173",
+    allow_origin=reactUrl,
     allow_methods=["GET", "POST", "OPTIONS"],
     allow_headers=["Authorization", "Content-Type", "Accept", "Origin"],
     allow_credentials=True
 )
 @app.after_request
 async def add_cors_header(response):
-    response.headers.setdefault("Access-Control-Allow-Origin", "http://localhost:5173")
+    response.headers.setdefault("Access-Control-Allow-Origin", reactUrl)
     response.headers.setdefault("Access-Control-Allow-Credentials", "true")
     return response
 # Set secret key for session handling
@@ -57,6 +58,7 @@ async def shutdown():
 # Register controller blueprints
 _ = DiscordAuthController(app, discord_service)
 _ = JWTAuthController(app)
+_ = AuthController(app)
 
 #Health check route
 @app.route("/", methods=["GET"])

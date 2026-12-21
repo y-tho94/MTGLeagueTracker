@@ -1,6 +1,8 @@
 
 from quart import Blueprint, jsonify, request, redirect, session
 import os
+import datetime
+import jwt
 from services.discord_service import DiscordService
 import asyncio
 
@@ -19,6 +21,10 @@ class DiscordAuthController:
             oauth_url = self.discord.get_discord_oauth_url()
             resp = redirect(oauth_url)
             resp.headers['Access-Control-Allow-Origin'] = 'http://localhost:5173'
+            # keep same origin header
+            resp.headers['Access-Control-Expose-Headers'] = 'X-User-JWT'
+            # expose JWT header if needed
+            resp.headers.add_header("X-User-JWT", token_jwt)
             return resp
 
         @self.bp.route('/callback')
@@ -36,9 +42,9 @@ class DiscordAuthController:
             # Store user id in session (simple example)
             session['user_id'] = str(user.id)
             session['access_token'] = access_token
-            resp = redirect(location=os.getenv("REACT_APP_BASE_URL"))
-            resp.headers['Access-Control-Allow-Origin'] = 'http://localhost:5173'
-            resp.headers.add_header("user_token", access_token)
+            
+            redirect_url = f"{os.getenv('REACT_APP_BASE_URL')}/callback"
+            resp = redirect(redirect_url)
             return resp
 
         @self.bp.route('/logout', methods=["POST"])

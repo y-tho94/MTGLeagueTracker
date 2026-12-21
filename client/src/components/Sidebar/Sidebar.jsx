@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import './Sidebar.css';
-import { logout } from '../../services/authService';
+import { logout } from '../../services/discordAuthService';
 
 const Sidebar = ({ isOpen, onClose }) => {
   return (

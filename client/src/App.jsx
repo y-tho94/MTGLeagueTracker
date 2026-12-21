@@ -5,11 +5,11 @@ import Home from './pages/Home.jsx';
 import { useUser } from './hooks/useUser';
 import Login from './pages/Login';
 import './App.css';
-import { isAuthenticated } from './services/authService';
+import { isAuthenticated } from './services/discordAuthService.js';
 
 
 // Protected route component
-const ProtectedRoute = ({ children }) => {
+const DiscordProtectedRoute = ({ children }) => {
   const [auth, setAuth] = React.useState(null);
   React.useEffect(() => {
     isAuthenticated().then((x) => setAuth(x));
@@ -24,6 +24,11 @@ function App() {
       <div className="app-container">
         <Routes>
           <Route path="/login" element={<Login />} />
+          <Route path="/callback" element={
+            <DiscordProtectedRoute>
+              <Callback/>
+            </DiscordProtectedRoute>
+          }/>
           <Route path="/" element={
             <ProtectedRoute>
               <Layout>

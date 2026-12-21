@@ -42,6 +42,15 @@
   - Frontend: `npm run lint` for ESLint checking
   - Backend: Standard Python linting tools would be used (not explicitly configured)
 - Style guides:
+  - Always favor asynchronous programming unless it makes more sense (security/performace/etc) to use a synchronous approach or explicitly instructed.
+  - Assume any secrets or hardcoded strings will be .env configurations. If one is added during a task, remind me to update the proper .env file.
   - Never erase old code unless explicitly instructed. Always ensure backwards compatibility with existing classes and functions when changing files
-  - When adding new code, add classes to the proper folder (or update an existing file if a sensible one exists. For example, code for handling user requests should go in  controllers/users_controller.py and its business logic should go in services/user_service.py) and dependency inject them into app.py, unless otherwise instructed
+  - Always alert me of any dependencies (npm or pip packages) that need to be installed after a task.
   - Don't mock anything unless there are no other options or explicitly asked
+  - Python:
+    - When adding new code, add classes to the proper folder (or update an existing file if a sensible one exists. For example, code for handling user requests should go in  controllers/users_controller.py and its business logic should go in services/user_service.py) and dependency inject them into app.py, unless otherwise instructed
+  - React:
+    - Create components for every UI element more complex than displaying simple text.
+      - Each component should have a component folder in client/src/components. That folder should contain the component and its scoped CSS file
+    - Use components to construct Pages. Pages go in client/src/pages and should only contain the component file.
+    - Any hooks, services, helpers, etc should be created as accessible self-contained modules in the proper folder in client/src

@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import './Header.css';
-import { logout } from '../../services/authService';
+import { logout } from '../../services/discordAuthService';
 
 const Header = ({ isMobile, onMenuToggle, isSidebarOpen }) => {
   
