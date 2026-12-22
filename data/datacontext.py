@@ -11,8 +11,6 @@ class Context:
     def __init__(self):
         self.engine = None
         self.async_session_factory = None
-        pass
-        
 
     def set_engine(self):
         conn_str = os.getenv("CONNECTION_STRING")

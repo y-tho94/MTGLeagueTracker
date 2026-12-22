@@ -8,7 +8,9 @@ import asyncio
 from data.datacontext import Context
 from dotenv import load_dotenv
 from services.discord_service import DiscordService
+from services.league_service import LeagueService
 from controllers.auth_controller import AuthController
+from controllers.leagues_controller import LeaguesController
 
 # Load environment variables
 isDebug = os.getenv("QUART_ENV") == "development"
@@ -41,6 +43,7 @@ app.secret_key = os.getenv('SECRET_KEY', 'dev-secret-key')
 # Dependency Injection
 ctx = Context()
 discord_service = DiscordService(ctx)
+league_service = LeagueService(ctx)
 
 # Start up and shut down behavior
 @app.before_serving
@@ -54,9 +57,8 @@ async def shutdown():
     await ctx.engine.dispose()
 
 # Register controller blueprints
-# _ = DiscordAuthController(app, discord_service) # removed redundant controller
-# _ = JWTAuthController(app) # removed redundant controller
-_ = AuthController(app, discord_service)
+LeaguesController(app, league_service)
+AuthController(app, discord_service)
 
 #Health check route
 @app.route("/", methods=["GET"])

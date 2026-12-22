@@ -25,27 +25,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from data.datacontext import Context, User
 
 # ---------------------------------------------------------------------------
-# Helper functions
-# ---------------------------------------------------------------------------
-async def _post_json(url: str, payload: dict, headers:dict=None) -> dict:
-    """Post *payload* to *url* and return the decoded JSON.
-
-    Raises an :class:`Exception` if the HTTP status code is not 200.
-    """
-    headersReal = headers
-
-    if not headers:
-        headersReal = {
-            "Authorization": f"Bearer {payload["token"]}"
-        }
-
-    async with httpx.AsyncClient(headers=headersReal) as client:
-        resp = await client.post(url, data=payload)
-    if resp.status_code != 200:
-        raise Exception(f"Discord API request failed: {resp.text}")
-    return resp.json()
-
-# ---------------------------------------------------------------------------
 # Main service class
 # ---------------------------------------------------------------------------
 class DiscordService:
@@ -155,50 +134,9 @@ class DiscordService:
                         is_active=True
                     )
                     db.add(user)
-        return user
 
-    async def logout_user(self, access_token: str) -> bool:
-        """Mark the authenticated user as inactive and revoke Discord token.
-
-        Returns ``True`` if a record was found and updated.
-        """
-        user_id = session["user_id"]
-        if not user_id:
-            raise Exception("No user in session")
-        # Revoke the access token on Discord
-        try:
-            client_id = os.getenv("DISCORD_CLIENT_ID")
-            client_secret = os.getenv("DISCORD_CLIENT_SECRET")
-            payload = {
-                "client_id": client_id,
-                "client_secret": client_secret,
-                "token": access_token,
-                "token_type_hint": "access_token",
-            }
-            async with httpx.AsyncClient() as client:
-                resp = await client.post(
-                    "https://discord.com/api/oauth2/token/revoke",
-                    data=payload,
-                    headers={
-                        "Content-Type": "application/x-www-form-urlencoded",
-                        "Authorization": f"Bearer {payload["token"]}"
-                        }
-            )
-            if resp.status_code != 204 and resp.status_code != 200:
-                raise Exception(f"Discord revoke failed: {resp.text}")
-        except Exception as e:
-            print(f"Failed to revoke token: {e}")
-
-        async with self.ctx.async_session_factory() as db:  # type: AsyncSession
-            async with db.begin():
-                res = await db.execute(
-                    select(User).where(User.discord_id == user_id)
-                )
-                user = res.scalar_one_or_none()
-                if user:
-                    user.is_active = False
-                    await db.commit()
-        return bool(user)
+                await db.commit()
+                return user
 
 # ---------------------------------------------------------------------------
 # End of module

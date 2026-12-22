@@ -1,25 +1,10 @@
 # services/auth_service.py
-import bcrypt
 from datetime import datetime, timedelta
 import jwt
 from data.datacontext import Context
 class AuthService:
     def __init__(self):
-        self.db = Context()
-    # ----- User CRUD -----
-    def create_user(self, username: str, password: str) -> int:
-        if self.db.session.query(self.db.User).filter_by(username=username).first():
-            raise ValueError('Username already taken')
-        hashed = bcrypt.hashpw(password.encode(), bcrypt.gensalt()).decode()
-        user = self.db.User(username=username, password_hash=hashed)
-        self.db.session.add(user)
-        self.db.session.commit()
-        return user.id
-    def verify_credentials(self, username: str, password: str) -> int | None:
-        user = self.db.session.query(self.db.User).filter_by(username=username).first()
-        if not user or not bcrypt.checkpw(password.encode(), user.password_hash.encode()):
-            return None
-        return user.id
+        pass
     # ----- JWT -----
     def generate_token(self, user_id: int) -> str:
         payload = {
