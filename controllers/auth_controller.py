@@ -32,7 +32,7 @@ class AuthController:
             if not access_token:
                 return jsonify({'error': 'Failed to obtain access token'}), 400
             user_response:Response = await self.discord.create_or_update_user(access_token)
-            user = await user_response.json()
+            user = await user_response.json
             if user.get('error'):
                 return jsonify({'error': 'Failed to create or update user'}), 400
             session['user_id'] = str(user.get('id'))

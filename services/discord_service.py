@@ -24,6 +24,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from data.datacontext import Context, User
+from data.user_dto import UserDTO
 
 # ---------------------------------------------------------------------------
 # Main service class
@@ -139,7 +140,19 @@ class DiscordService:
                         db.add(user)
 
                     await db.commit()
-                    return jsonify(user)
+
+                    user_dto = UserDTO(
+                            id=user.id,
+                            username=user.username,
+                            email=user.email,
+                            created_at=user.created_at,
+                            updated_at=user.updated_at,
+                            last_login=user.last_login,
+                            is_active=user.is_active
+                        )
+
+
+                    return jsonify(user_dto.to_dict())
         except Exception as e:
             self.logger.error(f"Error updating user: {e}")
             return jsonify({"error": str(e)})

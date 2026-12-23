@@ -100,10 +100,10 @@ async def before_request():
     g.db_session = ctx.async_session_factory()
 
 @app.teardown_request
-def teardown_request(exc):
+async def teardown_request(exc):
     if hasattr(g, 'db_session'):
         try:
-            g.db_session.close()
+            await g.db_session.close()
         except Exception as e:
             logger.error(f"Error closing database session: {e}")
 
