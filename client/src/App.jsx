@@ -16,37 +16,35 @@ const ProtectedRoute = ({ children }) => {
   let auth = useAuth();
   console.log(auth);
   if (auth === null) return null; // loading
-  return auth !== null ? children : <Navigate to="/login" />;
+  return auth !== null ? <Layout>{children}</Layout> : <Navigate to="/login" />;
 };
 
 function App() {
   return (
     <Router>
       <div className="app-container">
-        <Layout>
-          <Routes>
-            <Route path="/login" element={<Login />} />
-            <Route path="/callback" element={<Callback />} />
-            <Route path="/" element={
-              <ProtectedRoute>
-                  <Home />
-              </ProtectedRoute>
-            } />
-            <Route path="/settings" element={
-              <ProtectedRoute>
-                
-                  <div className="app-content">
-                    <h1>Settings Page</h1>
-                  </div>
-              </ProtectedRoute>
-            } />
+        <Routes>
+          <Route path="/login" element={<Login />} />
+          <Route path="/callback" element={<Callback />} />
+          <Route path="/" element={
+            <ProtectedRoute>
+                <Home />
+            </ProtectedRoute>
+          } />
+          <Route path="/settings" element={
+            <ProtectedRoute>
+              
+                <div className="app-content">
+                  <h1>Settings Page</h1>
+                </div>
+            </ProtectedRoute>
+          } />
 
-            <Route path="/leagues" element={<ProtectedRoute><LeagueList /></ProtectedRoute>} />
-            <Route path="/leagues/create" element={<ProtectedRoute><LeagueForm /></ProtectedRoute>} />
-            <Route path="/leagues/edit/:id" element={<ProtectedRoute><LeagueForm isEdit={true} /></ProtectedRoute>} />
-            <Route path="/leagues/:id" element={<ProtectedRoute><LeagueDetail /></ProtectedRoute>} />
-          </Routes>
-          </Layout>
+          <Route path="/leagues" element={<ProtectedRoute><LeagueList /></ProtectedRoute>} />
+          <Route path="/leagues/create" element={<ProtectedRoute><LeagueForm /></ProtectedRoute>} />
+          <Route path="/leagues/edit/:id" element={<ProtectedRoute><LeagueForm isEdit={true} /></ProtectedRoute>} />
+          <Route path="/leagues/:id" element={<ProtectedRoute><LeagueDetail /></ProtectedRoute>} />
+        </Routes>
       </div>
     </Router>
   );

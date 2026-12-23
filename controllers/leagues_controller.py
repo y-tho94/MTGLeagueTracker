@@ -30,8 +30,35 @@ class LeaguesController:
             user_id = data.get('user_id')
             if not all([league_id, password, user_id]):
                 return jsonify({'error': 'Missing fields'}), 400
-            success = await LeagueService.join_league(league_id, password, user_id)
+            success = await self.league_service.join_league(league_id, password, user_id)
             if success:
                 return jsonify({'message': 'Joined league'}), 200
             else:
                 return jsonify({'error': 'Invalid credentials or already joined'}), 403
+
+        @self.bp.route('/<int:league_id>', methods=['GET'])
+        async def get_league(league_id: int):
+            league = await self.league_service.get_by_id(league_id)
+            if not league:
+                return jsonify({'error': 'League not found'}), 404
+            return jsonify(league), 200
+
+        @self.bp.route('/<int:league_id>', methods=['PUT'])
+        async def update_league(league_id: int):
+            data = await request.json or {}
+            league = await self.league_service.update(league_id, data)
+            if not league:
+                return jsonify({'error': 'League not found'}), 404
+            return jsonify(league), 200
+
+        @self.bp.route('/soft-delete', methods=['POST'])
+        async def soft_delete_league():
+            data = await request.json
+            league_id = data.get('league_id')
+            if not league_id:
+                return jsonify({'error': 'Missing league_id'}), 400
+            success = await self.league_service.soft_delete(league_id)
+            if success:
+                return jsonify({'message': 'League soft deleted successfully'}), 200
+            else:
+                return jsonify({'error': 'Failed to delete league'}), 500

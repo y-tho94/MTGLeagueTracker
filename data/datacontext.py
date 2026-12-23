@@ -46,6 +46,7 @@ class League(Base):
     updated_at = Column(DateTime, nullable=False)
     creator_id = Column(String(36), ForeignKey('users.id'), nullable=False)
     status = Column(String(50), nullable=False)  # Scheduled, Active, Completed, Cancelled
+    deleted_at = Column(DateTime, nullable=True)
     creator = relationship("User")
 
 class LeaguePlayer(Base):

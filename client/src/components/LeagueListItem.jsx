@@ -1,12 +1,10 @@
 import React from 'react';
 import PropTypes from 'prop-types';
-import { useJWTContext } from '../context/JWTContext';
+import { JWTContext } from '../context/JWTContext';
 
 export default function LeagueListItem({ league, onDelete }) {
-  const { token } = useJWTContext();
+  const { token } = JWTContext();
   const { id, name, description } = league;
-
-  const isMember = league.members && league.members.includes(token?.user_id || '');
 
   const handleJoin = async () => {
     try {
@@ -37,12 +35,12 @@ export default function LeagueListItem({ league, onDelete }) {
         {!isMember && (
           <>{' | '}
             <button type="button" onClick={handleJoin} className="join-btn" aria-label={`Join ${name}`}>Join</button>
-          </{isMember ? '' : '}}
+          </>
         )}
         {onDelete && isMember && (
           <>{' | '}
             <button type="button" onClick={() => onDelete(id)} aria-label={`Delete ${name}`}>Delete</button>
-          </{isMember ? '' : '}}
+          </>
         )}
       </nav>
     </article>

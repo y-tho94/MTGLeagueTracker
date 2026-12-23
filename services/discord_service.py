@@ -13,7 +13,8 @@ All methods are fully type annotated and the code follows PEP‑8 style.
 """
 
 from __future__ import annotations
-from quart import session
+from logging import Logger
+from quart import session, jsonify, g, Response
 import os
 from datetime import datetime
 from urllib.parse import urlencode
@@ -37,8 +38,9 @@ class DiscordService:
         session factory.
     """
 
-    def __init__(self, ctx: Context):
+    def __init__(self, ctx: Context, logger:Logger):
         self.ctx = ctx
+        self.logger = logger
 
     # ------------------------------------------------------------------
     # OAuth2 URL helpers
@@ -99,7 +101,7 @@ class DiscordService:
     # ------------------------------------------------------------------
     # Persistence helpers
     # ------------------------------------------------------------------
-    async def create_or_update_user(self, access_token: str) -> User:
+    async def create_or_update_user(self, access_token: str) -> Response:
         """Create a new :class:`User` or update an existing one.
 
         Returns the persisted :class:`User` instance.
@@ -111,32 +113,36 @@ class DiscordService:
         now = datetime.utcnow()
 
         # Acquire a new async session from the factory.
-        async with self.ctx.async_session_factory() as db:  # type: AsyncSession
-            async with db.begin():
-                res = await db.execute(
-                    select(User).where(User.discord_id == user_id)
-                )
-                user = res.scalar_one_or_none()
-                if user:
-                    user.username = username
-                    if email:
-                        user.email = email
-                    user.last_login = now
-                    user.is_active = True
-                else:
-                    user = User(
-                        discord_id=user_id,
-                        username=username,
-                        email=email,
-                        created_at=now,
-                        updated_at=now,
-                        last_login=now,
-                        is_active=True
+        try:
+            async with g.db_session as db:  # type: AsyncSession
+                async with db.begin():
+                    res = await db.execute(
+                        select(User).where(User.discord_id == user_id)
                     )
-                    db.add(user)
+                    user = res.scalar_one_or_none()
+                    if user:
+                        user.username = username
+                        if email:
+                            user.email = email
+                        user.last_login = now
+                        user.is_active = True
+                    else:
+                        user = User(
+                            discord_id=user_id,
+                            username=username,
+                            email=email,
+                            created_at=now,
+                            updated_at=now,
+                            last_login=now,
+                            is_active=True
+                        )
+                        db.add(user)
 
-                await db.commit()
-                return user
+                    await db.commit()
+                    return jsonify(user)
+        except Exception as e:
+            self.logger.error(f"Error updating user: {e}")
+            return jsonify({"error": str(e)})
 
 # ---------------------------------------------------------------------------
 # End of module
