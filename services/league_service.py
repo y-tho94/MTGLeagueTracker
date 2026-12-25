@@ -78,6 +78,35 @@ class LeagueService:
             self.logger.error(f"Error joining league: {e}")
             raise
 
+    async def get_by_id(self, league_id):
+        try:
+            async with self.ctx.async_session_factory() as db:  # type: AsyncSession
+                async with db.begin():
+                    res = await db.execute(select(League).where(League.id == league_id and League.deleted_at == None))
+                    league = res.scalar_one_or_none()
+                    if not league:
+                        return None
+                    return league.to_dict()
+        except Exception as e:
+            self.logger.error(f"Error fetching league by ID: {e}")
+            raise
+
+    async def update(self, league_id, data):
+        try:
+            async with self.ctx.async_session_factory() as db:  # type: AsyncSession
+                async with db.begin():
+                    res = await db.execute(select(League).where(League.id == league_id and League.deleted_at == None))
+                    league = res.scalar_one_or_none()
+                    if not league:
+                        return None
+                    for key, value in data.items():
+                        setattr(league, key, value)
+                    await db.commit()
+                    return league.to_dict()
+        except Exception as e:
+            self.logger.error(f"Error updating league: {e}")
+            raise
+
     async def soft_delete(self, league_id):
         try:
             async with self.ctx.async_session_factory() as db:  # type: AsyncSession
